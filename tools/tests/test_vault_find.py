@@ -66,12 +66,15 @@ def vault(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _run(vault: Path, *args: str, ok: bool = True) -> subprocess.CompletedProcess[str]:
+def _run(
+    vault: Path, *args: str, ok: bool = True, cwd: Path | None = None
+) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(  # noqa: S603
         [SCRIPT, "--vault", str(vault), *args],
         capture_output=True,
         text=True,
         check=False,
+        cwd=cwd,
     )
     assert (result.returncode == 0) == ok, result.stderr
     return result
@@ -136,6 +139,25 @@ def test_code_comments_are_not_headings(vault: Path) -> None:
 
     assert "not a heading" not in out
     assert "Rollback" in out
+
+
+def test_show_works_from_inside_the_vault(vault: Path) -> None:
+    out = _run(vault, "--show", "wiki/repos/sketches.md", cwd=vault).stdout
+
+    assert out.startswith("wiki/repos/sketches.md")
+
+
+def test_show_accepts_an_absolute_path(vault: Path) -> None:
+    path = vault / "wiki/repos/sketches.md"
+
+    assert _run(vault, "--show", str(path)).stdout.startswith("wiki/repos/sketches.md")
+
+
+def test_show_rejects_a_path_outside_the_vault(vault: Path, tmp_path: Path) -> None:
+    outside = tmp_path.parent / "elsewhere.md"
+    outside.write_text("# Elsewhere\n")
+
+    assert "not a note in" in _run(vault, "--show", str(outside), ok=False).stderr
 
 
 def test_show_unknown_heading_lists_real_ones(vault: Path) -> None:

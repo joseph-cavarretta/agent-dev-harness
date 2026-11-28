@@ -198,9 +198,17 @@ def search(
 
 
 def resolve(vault: Path, ref: str) -> Path:
-    """Find a note from `wiki/x`, `wiki/x.md`, an absolute path or a unique file name."""
-    candidates = [Path(ref), vault / ref, vault / f"{ref}.md"]
-    for c in candidates:
+    """Find a note from `wiki/x`, `wiki/x.md`, an absolute path or a unique file name.
+
+    Relative refs resolve against the vault, never the working directory.
+    """
+    given = Path(ref).expanduser()
+    if given.is_absolute():
+        real, root = given.resolve(), vault.resolve()
+        if real.is_file() and real.is_relative_to(root):
+            return vault / real.relative_to(root)
+        raise VaultError(f"{ref!r} is not a note in {vault}")
+    for c in (vault / ref, vault / f"{ref}.md"):
         if c.is_file():
             return c
     stem = Path(ref).stem
