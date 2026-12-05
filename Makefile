@@ -8,7 +8,7 @@ ifeq ($(OS),Linux)
 VALE_STYLES_DIR := $(HOME)/.local/share/vale/styles
 endif
 
-.PHONY: install install-vault vault-init install-tools install-prose test-tools test-hooks test-prose new-project mcp uninstall
+.PHONY: install install-vault install-learning vault-init install-tools install-prose test-tools test-hooks test-prose new-project mcp uninstall
 
 # Symlink the base instructions and hooks, then merge the managed settings keys into
 # ~/.claude/settings.json. A merge rather than a symlink: Claude Code writes /model and theme
@@ -31,6 +31,20 @@ else
 	@for hook in $(CURDIR)/vault/hooks/*.py; do ln -sfn "$$hook" "$(CLAUDE_DIR)/hooks/$$(basename $$hook)"; done
 	@$(MAKE) --no-print-directory merge-settings SOURCE=$(CURDIR)/vault/settings.json
 	@echo "Vault module installed. Add this line to ~/.claude/CLAUDE.md after the base import: @CLAUDE.vault.md"
+endif
+
+# Optional learning module (learning/learning-mode.md). Needs ~/.vault for its personal
+# files; seeds them once and never overwrites them.
+install-learning:
+ifeq ($(wildcard $(VAULT_DIR)/.),)
+	@echo "No $(VAULT_DIR) — skipping learning module (run make vault-init first)"
+else
+	@mkdir -p "$(CLAUDE_DIR)/skills" "$(VAULT_DIR)/learning/debriefs" "$(VAULT_DIR)/notes"
+	@ln -sfn "$(CURDIR)/learning/CLAUDE.learning.md" "$(CLAUDE_DIR)/CLAUDE.learning.md"
+	@ln -sfn "$(CURDIR)/learning/skills/debrief" "$(CLAUDE_DIR)/skills/debrief"
+	@[ -e "$(VAULT_DIR)/learning/growth-areas.md" ] || cp "$(CURDIR)/learning/seed/growth-areas.md" "$(VAULT_DIR)/learning/growth-areas.md"
+	@[ -e "$(VAULT_DIR)/notes/open-questions.md" ] || cp "$(CURDIR)/learning/seed/open-questions.md" "$(VAULT_DIR)/notes/open-questions.md"
+	@echo "Learning module installed. Add this line to ~/.claude/CLAUDE.md after the vault import: @CLAUDE.learning.md"
 endif
 
 # Bootstrap a fresh knowledge base from the scaffold. Never overwrites an existing vault.
@@ -83,7 +97,7 @@ mcp:
 
 # Removes symlinks that point into this repo. Leaves settings.json alone.
 uninstall:
-	@for link in "$(CLAUDE_DIR)"/CLAUDE.base.md "$(CLAUDE_DIR)"/CLAUDE.vault.md "$(CLAUDE_DIR)"/hooks/*.py \
+	@for link in "$(CLAUDE_DIR)"/CLAUDE.base.md "$(CLAUDE_DIR)"/CLAUDE.vault.md "$(CLAUDE_DIR)"/CLAUDE.learning.md "$(CLAUDE_DIR)"/skills/debrief "$(CLAUDE_DIR)"/hooks/*.py \
 		"$(BIN_DIR)"/ah-* "$(BIN_DIR)"/vale-lint "$(HOME)/.vale.ini" "$(VALE_STYLES_DIR)/House"; do \
 		if [ -L "$$link" ] && readlink "$$link" | grep -q "^$(CURDIR)/"; then rm "$$link" && echo "removed $$link"; fi; \
 	done
