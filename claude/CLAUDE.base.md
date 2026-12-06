@@ -27,6 +27,7 @@ installed) and then adds its own machine-specific sections
 @~/dev/agent-dev-harness/python-styleguide/python-styleguide.md
 
 ## Writing style
+These rules cover documents: Markdown, TRDs, docstrings, PR text, and vault notes. Chat replies follow `CLAUDE.response.md` where that module is installed.
 - Follow Google Technical Writing principles: second person ("you") or direct imperative commands ("Run `make test`"). NEVER use editorial "we" or "let's" (first-person singular "I"/"my" is fine in personal notes and READMEs).
 - Active voice over passive voice: state who or what performs the action ("The worker polls Redis", not "Redis is polled by the worker").
 - Present tense: describe how the system behaves right now ("The endpoint returns 404", not "The endpoint will return 404"). Future tense ("will") is fine in forward-looking plans and proposals.
