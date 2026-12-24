@@ -16,6 +16,7 @@ endif
 install:
 	@mkdir -p "$(CLAUDE_DIR)/hooks"
 	@ln -sfn "$(CURDIR)/claude/CLAUDE.base.md" "$(CLAUDE_DIR)/CLAUDE.base.md"
+	@ln -sfn "$(CURDIR)/claude/statusline.py" "$(CLAUDE_DIR)/statusline.py"
 	@for hook in $(CURDIR)/claude/hooks/*.py; do ln -sfn "$$hook" "$(CLAUDE_DIR)/hooks/$$(basename $$hook)"; done
 	@$(MAKE) --no-print-directory merge-settings SOURCE=$(CURDIR)/claude/settings.json
 	@echo "Installed. Make sure ~/.claude/CLAUDE.md starts with: @CLAUDE.base.md"
@@ -110,7 +111,7 @@ mcp:
 
 # Removes symlinks that point into this repo. Leaves settings.json alone.
 uninstall:
-	@for link in "$(CLAUDE_DIR)"/CLAUDE.base.md "$(CLAUDE_DIR)"/CLAUDE.vault.md "$(CLAUDE_DIR)"/CLAUDE.learning.md "$(CLAUDE_DIR)"/CLAUDE.response.md "$(CLAUDE_DIR)"/skills/debrief "$(CLAUDE_DIR)"/hooks/*.py \
+	@for link in "$(CLAUDE_DIR)"/CLAUDE.base.md "$(CLAUDE_DIR)"/statusline.py "$(CLAUDE_DIR)"/CLAUDE.vault.md "$(CLAUDE_DIR)"/CLAUDE.learning.md "$(CLAUDE_DIR)"/CLAUDE.response.md "$(CLAUDE_DIR)"/skills/debrief "$(CLAUDE_DIR)"/hooks/*.py \
 		"$(BIN_DIR)"/ah-* "$(BIN_DIR)"/vale-lint "$(HOME)/.vale.ini" "$(VALE_STYLES_DIR)/House"; do \
 		if [ -L "$$link" ] && readlink "$$link" | grep -q "^$(CURDIR)/"; then rm "$$link" && echo "removed $$link"; fi; \
 	done
